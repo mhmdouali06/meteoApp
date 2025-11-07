@@ -1,20 +1,56 @@
-<ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title>
-      Blank
-    </ion-title>
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-title>Météo Maroc</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">Blank</ion-title>
-    </ion-toolbar>
-  </ion-header>
+<ion-content class="ion-padding">
+  <ion-item>
+    <ion-label class="text-red-500">Ville</ion-label>
+    <ion-select
+      placeholder="Choisir une ville"
+      interface="popover"
+      [(ngModel)]="selected"
+      (ionChange)="onSelect($event.detail.value)"
+    >
+      <ion-select-option *ngFor="let c of cities" [value]="c">
+        {{ c.name }}
+      </ion-select-option>
+    </ion-select>
+  </ion-item>
 
-  <div id="container">
-    <strong>Ready to create an app?</strong>
-    <p>Start with Ionic <a target="_blank" rel="noopener noreferrer" href="https://ionicframework.com/docs/components">UI Components</a></p>
+  <div *ngIf="loading" class="loading">
+    <p>Chargement...</p>
+  </div>
+
+  <div *ngIf="error" class="error">
+    <p>{{ error }}</p>
+  </div>
+
+  <div *ngIf="data && !loading" class="weather-card">
+    <h2>{{ selected?.name }}</h2>
+    <p class="time">Heure: {{ data.current?.time | date:'shortTime' }}</p>
+
+    <div class="temp">
+      <h1>{{ data.current?.temperature }}°C</h1>
+      <p>Apparente: {{ data.hourly?.apparent_temperature[0] ?? '-' }}°C</p>
+    </div>
+
+    <div class="info-grid">
+      <div><strong>Vent</strong><br />{{ data.current?.windspeed }} km/h</div>
+      <div>
+        <strong>Humidité</strong><br />{{ data.hourly?.relative_humidity_2m[0]
+        ?? '-' }}%
+      </div>
+      <div>
+        <strong>Précipitations</strong><br />{{
+        data.hourly?.precipitation_probability[0] ?? '-' }}%
+      </div>
+      <div>
+        <strong>Code météo</strong><br />{{ data.current?.weathercode }}
+      </div>
+    </div>
+
+    <p class="timezone">Fuseau : {{ data.timezone }}</p>
   </div>
 </ion-content>
